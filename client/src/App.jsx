@@ -3,6 +3,7 @@ import axios from 'axios'
 import { supabase } from './utils/supabase'
 import { extractText } from './utils/parseFile'
 import LoginPage from './pages/LoginPage'
+import LandingPage from './pages/LandingPage'
 import UploadPage from './pages/UploadPage'
 import LoadingPage from './pages/LoadingPage'
 import ResultsPage from './pages/ResultsPage'
@@ -17,6 +18,7 @@ function App() {
     const [uploadedData, setUploadedData] = useState(null)
     const [error, setError] = useState(null)
     const [user, setUser] = useState(null)
+    const [authView, setAuthView] = useState('landing')
     const [authLoading, setAuthLoading] = useState(true)
     const [historyScreening, setHistoryScreening] = useState(null)
     const [darkMode, setDarkMode] = useState(false)
@@ -51,6 +53,7 @@ function App() {
         setUser(null)
         setPage('upload')
         setCandidates([])
+        setAuthView('landing')
     }
 
     const handleStartScreening = async (data) => {
@@ -107,8 +110,22 @@ function App() {
         </div>
     )
 
-    // Not logged in → show login page
-    if (!user) return <LoginPage onLogin={handleLogin} />
+    // Public pages for visitors who are not logged in
+    if (!user) {
+        if (authView === 'login') {
+            return (
+                <LoginPage
+                    onLogin={handleLogin}
+                />
+            )
+        }
+
+        return (
+            <LandingPage
+                onLogin={() => setAuthView('login')}
+            />
+        )
+    }
 
     // Logged in → show app
     return (
